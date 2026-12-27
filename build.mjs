@@ -1,10 +1,15 @@
 // Builds the site into dist/. No dependencies: run `node build.mjs`.
+import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 
 const root = new URL('./', import.meta.url);
 const read = (path) => readFile(new URL(path, root), 'utf8');
 const escape = (text) =>
   String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+// A new version of a file gets a new address, so browsers never mix old styles with new HTML.
+const versioned = async (file) =>
+  `${file}?v=${createHash('sha256').update(await read(`src/${file}`)).digest('hex').slice(0, 8)}`;
 
 // A project only gets a link when visitors can reach it: https, and not a local address.
 function publicUrl(value) {
@@ -47,9 +52,10 @@ const values = {
   <meta property="og:image" content="${escape(siteUrl)}og.png">
   <meta name="twitter:card" content="summary_large_image">`
     : '',
+  styles: await versioned('styles.css'),
   layout: projects.length === 3 ? 'court--three' : 'court--grid',
   cards: (await Promise.all(projects.map(card))).join(''),
-  script: projects.some(({ url }) => url && !publicUrl(url)) ? '<script src="owner.js" defer></script>' : '',
+  script: projects.some(({ url }) => url && !publicUrl(url)) ? `<script src="${await versioned('owner.js')}" defer></script>` : '',
   year: new Date().getFullYear(),
 };
 
