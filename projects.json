@@ -1,0 +1,42 @@
+{
+  "site": {
+    "name": "The Pickleball Hub",
+    "url": "",
+    "headline": ["Three pickleball projects.", "One home court."],
+    "intro": "Book training in Copenhagen, find a tournament in Europe, or study your own game.",
+    "description": "The home of three pickleball projects: Copenhagen Pickleball Collective, EuroPickle and Pickleball Coach."
+  },
+  "projects": [
+    {
+      "name": "Copenhagen Pickleball Collective",
+      "description": "Training sessions matched to your level, and the places to play in Copenhagen.",
+      "url": "https://www.copenhagenpickleballcollective.dk",
+      "button": "Open the Collective",
+      "art": "copenhagen.svg",
+      "font": "anton",
+      "background": "#1f5c4a",
+      "accent": "#d7e54b"
+    },
+    {
+      "name": "EuroPickle",
+      "description": "Tournaments, tours and clinics across Europe, collected in one calendar.",
+      "url": "https://gantzel.github.io/europickle/",
+      "button": "Open EuroPickle",
+      "art": "europe.svg",
+      "font": "bricolage",
+      "background": "#0f1b2d",
+      "accent": "#d4ef3f"
+    },
+    {
+      "name": "Pickleball Coach",
+      "description": "Upload a match video and see your positioning, movement and shots.",
+      "url": "http://localhost:8420/",
+      "button": "Open Pickleball Coach",
+      "comingSoon": "In development",
+      "art": "coach.svg",
+      "font": "archivo",
+      "background": "#1d4a6b",
+      "accent": "#ffffff"
+    }
+  ]
+}

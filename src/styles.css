@@ -1,0 +1,108 @@
+/* The page is the ball, the cards are the court. */
+
+@font-face { font-family: Bricolage; src: url(fonts/bricolage.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: Archivo; src: url(fonts/archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: Anton; src: url(fonts/anton.woff2) format("woff2"); font-display: swap; }
+
+:root {
+  --ball: #d7e94a;
+  --ink: #13221c;
+  --line: #fff;
+  --gutter: clamp(16px, 3.4vw, 56px);
+  --line-width: clamp(5px, 0.55vw, 8px);
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+body {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--gutter);
+  background: var(--ball);
+  color: var(--ink);
+  font: 400 1.0625rem/1.5 Archivo, system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 22px 0;
+  font: 700 1.125rem/1 Bricolage, system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+.mark { width: 44px; fill: none; stroke: currentColor; stroke-width: 3; }
+
+.intro {
+  display: grid;
+  gap: 20px;
+  padding: clamp(32px, 5.5vw, 80px) 0 clamp(36px, 4.5vw, 64px);
+}
+h1 {
+  font: 800 clamp(2.5rem, 5.8vw, 6.25rem)/0.98 Bricolage, system-ui, sans-serif;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+h1 span { display: block; }
+.intro p { max-width: 25em; font-size: clamp(1.0625rem, 1.3vw, 1.25rem); text-wrap: pretty; }
+
+/* White gaps between the cards are the court lines. */
+.court {
+  display: grid;
+  gap: var(--line-width);
+  padding: var(--line-width);
+  background: var(--line);
+}
+
+.card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  padding: 0 clamp(20px, 2vw, 32px) clamp(20px, 2vw, 32px);
+  background: var(--card);
+  color: #fff;
+  overflow: hidden;
+}
+.art { height: clamp(230px, 62vw, 400px); margin: 0 calc(-1 * clamp(20px, 2vw, 32px)) 24px; }
+.art svg { display: block; width: 100%; height: 100%; }
+
+h2 { align-self: end; font-size: clamp(2rem, 2.7vw, 2.75rem); line-height: 1.04; text-wrap: balance; }
+.font-anton { font-family: Anton, Impact, sans-serif; font-weight: 400; line-height: 1.12; text-transform: uppercase; }
+.font-bricolage { font-family: Bricolage, system-ui, sans-serif; font-weight: 800; letter-spacing: -0.03em; }
+.font-archivo { font-family: Archivo, system-ui, sans-serif; font-weight: 750; font-stretch: 116%; letter-spacing: -0.02em; }
+
+.description { max-width: 24em; padding: 12px 0 28px; text-wrap: pretty; }
+
+.button, .status { justify-self: start; min-height: 48px; display: flex; align-items: center; font-weight: 650; }
+.button { padding: 0 22px; background: var(--accent); color: var(--ink); text-decoration: none; transition: background-color 120ms; }
+.button::after { content: ""; position: absolute; inset: 0; } /* the whole card is clickable */
+.card:hover .button { background: #fff; }
+.button:focus-visible { outline-color: #fff; }
+
+.footer { margin-top: auto; padding: 28px 0; font-size: 0.9375rem; }
+
+@media (min-width: 640px) and (max-width: 959px) {
+  .card { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto auto; column-gap: 32px; min-height: 340px; }
+  .art { grid-row: 1 / -1; height: auto; margin-block: 0 calc(-1 * clamp(20px, 2vw, 32px)); margin-right: 0; position: relative; }
+  .art svg { position: absolute; inset: 0; }
+  h2, .description, .button, .status { grid-column: 2; }
+  h2 { grid-row: 1; padding-top: 20px; }
+  .description { grid-row: 2; }
+  .button, .status { grid-row: 3; }
+}
+
+@media (min-width: 960px) {
+  .intro { grid-template-columns: 1fr auto; align-items: end; column-gap: 48px; }
+  .intro p { max-width: 17em; padding-bottom: 0.35em; }
+  /* A real court seen from above: 15 ft, 14 ft of kitchen, 15 ft. */
+  .court--three { grid-template-columns: 15fr 14fr 15fr; }
+  .court--grid { grid-template-columns: 1fr 1fr; }
+  .card { grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; }
+  .art { height: clamp(300px, 27vw, 460px); }
+}
+
+@media (prefers-reduced-motion: reduce) { .button { transition: none; } }
