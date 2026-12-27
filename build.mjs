@@ -52,6 +52,6 @@ const dist = new URL('dist/', root);
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist);
 await writeFile(new URL('index.html', dist), html);
-for (const item of ['styles.css', 'favicon.svg', 'og.png', 'fonts'])
+for (const item of ['styles.css', 'favicon.svg', 'apple-touch-icon.png', 'og.png', 'fonts'])
   await cp(new URL(`src/${item}`, root), new URL(item, dist), { recursive: true });
 console.log(`Built dist/ with ${projects.length} projects`);
