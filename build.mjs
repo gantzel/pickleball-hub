@@ -55,8 +55,11 @@ const values = {
 const template = await read('src/index.html');
 async function page(ownComputer) {
   const cards = (await Promise.all(projects.map((project) => card(project, ownComputer)))).join('');
-  const robots = ownComputer ? '<meta name="robots" content="noindex">' : '';
-  return template.replace(/\{\{(\w+)\}\}/g, (_, key) => ({ ...values, cards, robots })[key]);
+  // The manifest's scope is the hub alone, so every project opens in the default browser, not some inside the app.
+  const extra = ownComputer
+    ? '<meta name="robots" content="noindex">\n  <link rel="manifest" href="mac.webmanifest">'
+    : '';
+  return template.replace(/\{\{(\w+)\}\}/g, (_, key) => ({ ...values, cards, extra })[key]);
 }
 
 const dist = new URL('dist/', root);
@@ -65,6 +68,6 @@ await mkdir(dist);
 await writeFile(new URL('index.html', dist), await page(false));
 // The same page for the owner's own computer, where local addresses work.
 await writeFile(new URL('mac.html', dist), await page(true));
-for (const item of ['styles.css', 'favicon.svg', 'apple-touch-icon.png', 'og.png', 'fonts'])
+for (const item of ['styles.css', 'favicon.svg', 'apple-touch-icon.png', 'og.png', 'mac.webmanifest', 'icon-192.png', 'icon-512.png', 'fonts'])
   await cp(new URL(`src/${item}`, root), new URL(item, dist), { recursive: true });
 console.log(`Built dist/ with ${projects.length} projects`);
