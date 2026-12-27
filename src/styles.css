@@ -81,6 +81,8 @@ h2 { align-self: end; font-size: clamp(2rem, 2.7vw, 2.75rem); line-height: 1.04;
 .button { padding: 0 22px; background: var(--accent); color: var(--ink); text-decoration: none; transition: background-color 120ms; }
 .button::after { content: ""; position: absolute; inset: 0; } /* the whole card is clickable */
 .card:hover .button { background: #fff; }
+[hidden] { display: none !important; }
+.button--owner::after { content: none; } /* keeps the project name clickable */
 .button:focus-visible { outline-color: #fff; }
 
 .footer { margin-top: auto; padding: 28px 0; font-size: 0.9375rem; }
