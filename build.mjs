@@ -19,16 +19,11 @@ function publicUrl(value) {
   return url.protocol === 'https:' && !local ? url.href : null;
 }
 
-// A local address gets a hidden button, which src/owner.js shows in the owner's own browser only.
-function ownerButton({ url, button }) {
-  return url ? `\n        <a class="button button--owner" href="${escape(url)}" hidden>${escape(button)}</a>` : '';
-}
-
-async function card(project) {
-  const url = publicUrl(project.url);
+async function card(project, ownComputer) {
+  const url = ownComputer ? project.url : publicUrl(project.url);
   const action = url
     ? `<a class="button" href="${escape(url)}">${escape(project.button)}</a>`
-    : `<p class="status">${escape(project.comingSoon ?? 'Coming soon')}</p>${ownerButton(project)}`;
+    : `<p class="status">${escape(project.comingSoon ?? 'Coming soon')}</p>`;
   if (!url) console.log(`${project.name}: no public URL yet, shown without a link`);
   return `
       <article class="card" style="--card: ${escape(project.background)}; --accent: ${escape(project.accent)}">
@@ -54,16 +49,22 @@ const values = {
     : '',
   styles: await versioned('styles.css'),
   layout: projects.length === 3 ? 'court--three' : 'court--grid',
-  cards: (await Promise.all(projects.map(card))).join(''),
-  script: projects.some(({ url }) => url && !publicUrl(url)) ? `<script src="${await versioned('owner.js')}" defer></script>` : '',
   year: new Date().getFullYear(),
 };
 
-const html = (await read('src/index.html')).replace(/\{\{(\w+)\}\}/g, (_, key) => values[key]);
+const template = await read('src/index.html');
+async function page(ownComputer) {
+  const cards = (await Promise.all(projects.map((project) => card(project, ownComputer)))).join('');
+  const robots = ownComputer ? '<meta name="robots" content="noindex">' : '';
+  return template.replace(/\{\{(\w+)\}\}/g, (_, key) => ({ ...values, cards, robots })[key]);
+}
+
 const dist = new URL('dist/', root);
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist);
-await writeFile(new URL('index.html', dist), html);
-for (const item of ['styles.css', 'favicon.svg', 'apple-touch-icon.png', 'og.png', 'owner.js', 'fonts'])
+await writeFile(new URL('index.html', dist), await page(false));
+// The same page for the owner's own computer, where local addresses work.
+await writeFile(new URL('mac.html', dist), await page(true));
+for (const item of ['styles.css', 'favicon.svg', 'apple-touch-icon.png', 'og.png', 'fonts'])
   await cp(new URL(`src/${item}`, root), new URL(item, dist), { recursive: true });
 console.log(`Built dist/ with ${projects.length} projects`);
